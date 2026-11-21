@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# greet-animal — show a friendly animal greeting at login.
+set -u
+
+# Where animal art lives (installed location first, then next to this script)
+SELF_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+for d in "${GREET_ANIMALS_DIR:-}" "$HOME/.local/share/greet-animals" \
+         /usr/local/share/greet-animals "$SELF_DIR"; do
+  [ -n "$d" ] && [ -d "$d/animals" ] && { BASE="$d"; break; }
+done
+: "${BASE:?greet-animal: no animals directory found}"
+ART_DIR="$BASE/animals"            # ascii style  (*.txt)
+PX_DIR="$BASE/animals-filled"      # filled style (*.px, 24-bit pixel art)
+
+CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/greet-animals"
+CONF="$CONF_DIR/config"
+
+# Defaults (COLOR is reserved for the upcoming color feature)
+ANIMAL="cat"
+MESSAGE=""
+ENABLED="yes"
+COLOR="none"
+STYLE="ascii"
+[ -f "$CONF" ] && . "$CONF"
+
+save_conf() {
+  mkdir -p "$CONF_DIR"
+  cat > "$CONF" <<CFG
+# greet-animals config
+ANIMAL="$ANIMAL"      # animal name, or "random"
+MESSAGE="$MESSAGE"    # extra line in the bubble (empty = none)
+ENABLED="$ENABLED"    # yes / no
+STYLE="$STYLE"        # ascii / filled
+COLOR="$COLOR"        # reserved for colors (coming soon)
+CFG
+}
+
+list_animals() { for f in "$ART_DIR"/*.txt; do basename "$f" .txt; done; }
+
+greeting_line() {
+  local h; h=$(date +%H); h=$((10#$h))
+  local part="evening"
+  if   [ "$h" -lt 5 ];  then part="night"
+  elif [ "$h" -lt 12 ]; then part="morning"
+  elif [ "$h" -lt 17 ]; then part="afternoon"; fi
+  echo "Good $part, ${USER:-$(whoami)}!"
+}
+
+bubble() {  # draw a speech bubble around the given lines
+  local w=0 l
+  for l in "$@"; do [ ${#l} -gt $w ] && w=${#l}; done
+  printf ' %s\n' "$(printf '_%.0s' $(seq 1 $((w + 2))))"
+  for l in "$@"; do printf '< %-*s >\n' "$w" "$l"; done
+  printf ' %s\n' "$(printf -- '-%.0s' $(seq 1 $((w + 2))))"
+  printf '    \\\n     \\\n'
+}
+
+show() {
+  local a="${1:-$ANIMAL}"
+  if [ "$a" = "random" ]; then
+    a=$(list_animals | shuf -n1)
+  fi
+  local file="$ART_DIR/$a.txt"
+  [ -f "$file" ] || { echo "Unknown animal: $a  (try: greet-animal list)" >&2; return 1; }
+  local lines=("$(greeting_line)" "$(date '+%A, %d %B %Y  %H:%M')")
+  [ -n "$MESSAGE" ] && lines+=("$MESSAGE")
+  echo
+  bubble "${lines[@]}"
+  if [ "${2:-$STYLE}" = "filled" ] && [ -f "$PX_DIR/$a.px" ] && command -v python3 >/dev/null; then
+    python3 "$BASE/render_px.py" "$PX_DIR/$a.px" 4
+  else
+    cat "$file"
+  fi
+  echo
+}
+
+pick() {
+  echo "Choose your greeting animal:"
+  local opts; mapfile -t opts < <(list_animals); opts+=("random")
+  PS3="Number: "
+  select a in "${opts[@]}"; do
+    [ -n "${a:-}" ] && { ANIMAL="$a"; save_conf; echo "Set to: $a"; [ "$a" != random ] && show "$a"; break; }
+    echo "Invalid choice."
+  done
+}
+
+usage() {
+  cat <<U
+Usage: greet-animal [command]
+
+  (no command)       show the greeting (used at login)
+  list               list available animals
+  preview <animal> [ascii|filled]  show an animal without changing your choice
+  preview-all [ascii|filled]       show every animal
+  style ascii|filled choose line-art or filled pixel-art (24-bit colour)
+  set <animal>       choose your login animal (or "random")
+  pick               choose interactively from a menu
+  message "<text>"   add a custom line to the bubble ("" to clear)
+  on | off           enable / disable the login greeting
+  status             show current settings
+U
+}
+
+case "${1:-}" in
+  "")          [ "$ENABLED" = "yes" ] && show ;;
+  list)        list_animals ;;
+  preview)     show "${2:?animal name required}" "${3:-$STYLE}" ;;
+  preview-all) for a in $(list_animals); do echo "== $a =="; show "$a" "${2:-$STYLE}"; done ;;
+  style)       case "${2:-}" in ascii|filled) STYLE="$2"; save_conf; echo "Style set to: $2" ;;
+                 *) echo "Usage: greet-animal style ascii|filled" >&2; exit 1 ;; esac ;;
+  set)         a="${2:?animal name required}"
+               if [ "$a" = random ] || [ -f "$ART_DIR/$a.txt" ]; then
+                 ANIMAL="$a"; save_conf; echo "Login animal set to: $a"
+               else echo "Unknown animal: $a" >&2; exit 1; fi ;;
+  pick)        pick ;;
+  message)     MESSAGE="${2-}"; save_conf; echo "Message updated." ;;
+  on)          ENABLED=yes; save_conf; echo "Greeting enabled." ;;
+  off)         ENABLED=no;  save_conf; echo "Greeting disabled." ;;
+  status)      echo "animal=$ANIMAL style=$STYLE enabled=$ENABLED color=$COLOR message='$MESSAGE'"; echo "art: $ART_DIR"; echo "config: $CONF" ;;
+  -h|--help|help) usage ;;
+  *)           usage; exit 1 ;;
+esac
