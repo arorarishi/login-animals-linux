@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Regenerate images/<animal>.svg (used in README.md) from animals-filled/*.px.
+"""Regenerate the README pictures:
+  images/<animal>.svg        from animals-filled/*.px  (filled style)
+  images/<animal>-ascii.svg  from animals/*.txt        (line-art style)
 Run from the repo root:  python3 tools/make_images.py"""
 import glob, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -30,3 +32,22 @@ for f in sorted(glob.glob("animals-filled/*.px")):
            + "".join(rects) + "</svg>\n")
     open(f"images/{name}.svg", "w").write(svg)
     print("images/%s.svg" % name)
+
+# ---- line-art tiles -------------------------------------------------------
+from xml.sax.saxutils import escape
+FG, CW, LH = "#e6e8f0", 9.6, 18          # text colour, char width, line height (px)
+for f in sorted(glob.glob("animals/*.txt")):
+    name = os.path.basename(f)[:-4]
+    lines = open(f).read().rstrip("\n").split("\n")
+    W, H = (26 + 2 * PAD) * PX, TILE_H * PX          # same tile size as the filled pictures
+    tw, th = max(len(l) for l in lines) * CW, len(lines) * LH
+    x0, y0 = (W - tw) / 2, (H - th) / 2 + LH * 0.8
+    text = "".join(f'<text x="{x0:.1f}" y="{y0 + i*LH:.1f}" xml:space="preserve">{escape(l)}</text>'
+                   for i, l in enumerate(lines))
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+           f'role="img" aria-label="{name}, line art">'
+           f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="{BG}" stroke="{EDGE}" stroke-width="2"/>'
+           f'<g fill="{FG}" font-family="Consolas, Menlo, \'DejaVu Sans Mono\', monospace" font-size="16">'
+           + text + "</g></svg>\n")
+    open(f"images/{name}-ascii.svg", "w").write(svg)
+    print("images/%s-ascii.svg" % name)

@@ -33,9 +33,15 @@ Every time a terminal opens you get a greeting bubble and your chosen animal:
   ~~~~~~~~~~~~~~~~~~~~~~
 ```
 
-With `greet-animal style filled` the animal is drawn in solid colour instead, like the pictures below.
+That is the line-art style. With `greet-animal style filled` the animal is drawn in solid colour instead. Both styles are shown below.
 
 ## The animals
+
+Every animal comes in two styles. Pick one with `greet-animal set <name>`.
+
+### Filled pixel art
+
+`greet-animal style filled`. Needs a terminal with 24-bit colour.
 
 <table>
   <tr>
@@ -59,8 +65,34 @@ With `greet-animal style filled` the animal is drawn in solid colour instead, li
   </tr>
 </table>
 
+### Line art
+
+`greet-animal style ascii` (the default). Works in any terminal.
+
+<table>
+  <tr>
+    <td align="center"><img src="images/axolotl-ascii.svg" width="240" alt="axolotl, line art"><br><b>axolotl · Pip</b></td>
+    <td align="center"><img src="images/nautilus-ascii.svg" width="240" alt="nautilus, line art"><br><b>nautilus · Nemo</b></td>
+    <td align="center"><img src="images/whale-ascii.svg" width="240" alt="whale, line art"><br><b>whale</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="images/cat-ascii.svg" width="240" alt="cat, line art"><br><b>cat</b></td>
+    <td align="center"><img src="images/dog-ascii.svg" width="240" alt="dog, line art"><br><b>dog</b></td>
+    <td align="center"><img src="images/bunny-ascii.svg" width="240" alt="bunny, line art"><br><b>bunny</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="images/owl-ascii.svg" width="240" alt="owl, line art"><br><b>owl</b></td>
+    <td align="center"><img src="images/penguin-ascii.svg" width="240" alt="penguin, line art"><br><b>penguin</b></td>
+    <td align="center"><img src="images/bear-ascii.svg" width="240" alt="bear, line art"><br><b>bear</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="images/cow-ascii.svg" width="240" alt="cow, line art"><br><b>cow</b></td>
+    <td align="center"><img src="images/turtle-ascii.svg" width="240" alt="turtle, line art"><br><b>turtle</b></td>
+  </tr>
+</table>
+
 <details>
-<summary><b>Line-art versions</b> (<code>greet-animal style ascii</code>)</summary>
+<summary>Copy the line art as text</summary>
 
 **axolotl**
 
@@ -217,7 +249,7 @@ The filled style needs `python3` and a terminal with 24-bit colour (Windows Term
 - **Filled:** a `.px` file in `animals-filled/` with the same name: palette lines
   (`X=r,g,b`), a blank line, then a grid of those letters (`.` = transparent).
   Every 2 grid rows become 1 terminal line.
-- Run `python3 tools/make_images.py` to make its picture for this README, then re-run the installer.
+- Run `python3 tools/make_images.py` to make its pictures for this README, then re-run the installer.
 
 ## Pip & Nemo animated greeter
 
