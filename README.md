@@ -1,9 +1,12 @@
 <h1 align="center">login-animals-linux</h1>
 
 <p align="center">
-  <img src="images/axolotl.svg" width="220" alt="Pip the axolotl">
-  <img src="images/whale.svg" width="220" alt="whale">
-  <img src="images/nautilus.svg" width="220" alt="Nemo the nautilus">
+  <img src="images/pip-and-nemo.gif" width="480" alt="Pip the axolotl and Nemo the nautilus, animated">
+</p>
+<p align="center">
+  <img src="images/whale.gif" width="200" alt="whale, animated">
+  <img src="images/cat.gif" width="200" alt="cat, animated">
+  <img src="images/owl.gif" width="200" alt="owl, animated">
 </p>
 
 <p align="center">
@@ -33,35 +36,37 @@ Every time a terminal opens you get a greeting bubble and your chosen animal:
   ~~~~~~~~~~~~~~~~~~~~~~
 ```
 
-That is the line-art style. With `greet-animal style filled` the animal is drawn in solid colour instead. Both styles are shown below.
+That is the line-art style. With `greet-animal style filled` the animal is drawn in solid colour and animated instead. Both styles are shown below.
 
 ## The animals
 
 Every animal comes in two styles. Pick one with `greet-animal set <name>`.
 
-### Filled pixel art
+### Filled pixel art (animated)
 
-`greet-animal style filled`. Needs a terminal with 24-bit colour.
+`greet-animal style filled`. Each animal plays a short idle animation when the terminal opens
+(blinks, tail flicks, flapping flippers, the whale's spout, rising bubbles), then settles.
+Needs a terminal with 24-bit colour. `export GREET_NO_ANIM=1` shows only the still picture.
 
 <table>
   <tr>
-    <td align="center"><img src="images/axolotl.svg" width="240" alt="axolotl"><br><b>axolotl · Pip</b><br><code>greet-animal set axolotl</code></td>
-    <td align="center"><img src="images/nautilus.svg" width="240" alt="nautilus"><br><b>nautilus · Nemo</b><br><code>greet-animal set nautilus</code></td>
-    <td align="center"><img src="images/whale.svg" width="240" alt="whale"><br><b>whale</b><br><code>greet-animal set whale</code></td>
+    <td align="center"><img src="images/axolotl.gif" width="240" alt="axolotl, animated"><br><b>axolotl · Pip</b><br><code>greet-animal set axolotl</code></td>
+    <td align="center"><img src="images/nautilus.gif" width="240" alt="nautilus, animated"><br><b>nautilus · Nemo</b><br><code>greet-animal set nautilus</code></td>
+    <td align="center"><img src="images/whale.gif" width="240" alt="whale, animated"><br><b>whale</b><br><code>greet-animal set whale</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="images/cat.svg" width="240" alt="cat"><br><b>cat</b><br><code>greet-animal set cat</code></td>
-    <td align="center"><img src="images/dog.svg" width="240" alt="dog"><br><b>dog</b><br><code>greet-animal set dog</code></td>
-    <td align="center"><img src="images/bunny.svg" width="240" alt="bunny"><br><b>bunny</b><br><code>greet-animal set bunny</code></td>
+    <td align="center"><img src="images/cat.gif" width="240" alt="cat, animated"><br><b>cat</b><br><code>greet-animal set cat</code></td>
+    <td align="center"><img src="images/dog.gif" width="240" alt="dog, animated"><br><b>dog</b><br><code>greet-animal set dog</code></td>
+    <td align="center"><img src="images/bunny.gif" width="240" alt="bunny, animated"><br><b>bunny</b><br><code>greet-animal set bunny</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="images/owl.svg" width="240" alt="owl"><br><b>owl</b><br><code>greet-animal set owl</code></td>
-    <td align="center"><img src="images/penguin.svg" width="240" alt="penguin"><br><b>penguin</b><br><code>greet-animal set penguin</code></td>
-    <td align="center"><img src="images/bear.svg" width="240" alt="bear"><br><b>bear</b><br><code>greet-animal set bear</code></td>
+    <td align="center"><img src="images/owl.gif" width="240" alt="owl, animated"><br><b>owl</b><br><code>greet-animal set owl</code></td>
+    <td align="center"><img src="images/penguin.gif" width="240" alt="penguin, animated"><br><b>penguin</b><br><code>greet-animal set penguin</code></td>
+    <td align="center"><img src="images/bear.gif" width="240" alt="bear, animated"><br><b>bear</b><br><code>greet-animal set bear</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="images/cow.svg" width="240" alt="cow"><br><b>cow</b><br><code>greet-animal set cow</code></td>
-    <td align="center"><img src="images/turtle.svg" width="240" alt="turtle"><br><b>turtle</b><br><code>greet-animal set turtle</code></td>
+    <td align="center"><img src="images/cow.gif" width="240" alt="cow, animated"><br><b>cow</b><br><code>greet-animal set cow</code></td>
+    <td align="center"><img src="images/turtle.gif" width="240" alt="turtle, animated"><br><b>turtle</b><br><code>greet-animal set turtle</code></td>
   </tr>
 </table>
 
@@ -249,7 +254,9 @@ The filled style needs `python3` and a terminal with 24-bit colour (Windows Term
 - **Filled:** a `.px` file in `animals-filled/` with the same name: palette lines
   (`X=r,g,b`), a blank line, then a grid of those letters (`.` = transparent).
   Every 2 grid rows become 1 terminal line.
-- Run `python3 tools/make_images.py` to make its pictures for this README, then re-run the installer.
+- Optional: give it an idle animation in the `ANIM` table at the top of `render_px.py`.
+- Run `python3 tools/make_images.py` to make its pictures and GIF for this README
+  (`pip install pillow` first), then re-run the installer.
 
 ## Pip & Nemo animated greeter
 
